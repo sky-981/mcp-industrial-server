@@ -9,6 +9,7 @@ dependencies = [
     "psycopg[binary]",
     "pydantic",
     "alembic",
+    "python-dotenv",
 ]
 
 [project.optional-dependencies]
