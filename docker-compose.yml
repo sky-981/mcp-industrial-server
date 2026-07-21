@@ -7,8 +7,8 @@ services:
       POSTGRES_PASSWORD: factory
       POSTGRES_DB: factory
     ports:
-      # 5432 on this machine is used by another local project
-      - "5433:5432"
+      # 5432 and 5433 on this machine are used by other local projects
+      - "5434:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
