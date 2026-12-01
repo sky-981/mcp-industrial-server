@@ -50,7 +50,9 @@ class MaintenanceLog(Base):
     event_type: Mapped[str] = mapped_column(String(50))
     notes: Mapped[str] = mapped_column(Text)
     technician: Mapped[str] = mapped_column(String(100))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=datetime.utcnow
+    )
 
 
 class Inventory(Base):
@@ -106,13 +108,19 @@ class ApiClient(Base):
 
 class ToolCallLog(Base):
     __tablename__ = "tool_call_logs"
-    __table_args__ = (Index("ix_tool_call_logs_client_created", "client_id", "created_at"),)
+    __table_args__ = (
+        Index("ix_tool_call_logs_client_created", "client_id", "created_at"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     # nullable until auth (P4) always sets it; early tool calls have no client identity yet
-    client_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("api_clients.id"), nullable=True)
+    client_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("api_clients.id"), nullable=True
+    )
     tool_name: Mapped[str] = mapped_column(String(100))
     input: Mapped[dict] = mapped_column(JSONB)
     output_summary: Mapped[dict] = mapped_column(JSONB)
     success: Mapped[bool] = mapped_column(Boolean)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=datetime.utcnow
+    )
