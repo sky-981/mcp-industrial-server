@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "MCP server exposing manufacturing operations as scoped tools with auth, RBAC and audit logging"
 requires-python = ">=3.11"
 dependencies = [
-    "fastmcp",
+    "fastmcp==3.4.4",
     "sqlalchemy",
     "psycopg[binary]",
     "pydantic",
@@ -15,7 +15,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest",
-    "ruff",
+    "ruff==0.15.22",
     "mypy",
 ]
 
