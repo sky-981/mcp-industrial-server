@@ -1,14 +1,12 @@
 from datetime import datetime
-from functools import cache
 from uuid import UUID
 
 from fastmcp.exceptions import ToolError
 from pydantic import BaseModel
-from sqlalchemy import create_engine, select
-from sqlalchemy.engine import Engine
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from server.core.config import get_database_url
+from server.db.engine import get_engine
 from server.db.models import Machine, SensorReading
 
 
@@ -21,11 +19,6 @@ class MachineStatusResponse(BaseModel):
     latest_sensors: dict[str, float] | None
 
 
-@cache
-def _engine() -> Engine:
-    return create_engine(get_database_url())
-
-
 def machine_status(machine_id: str) -> MachineStatusResponse:
     """Return the status and latest sensor reading for a machine UUID."""
     try:
@@ -33,7 +26,7 @@ def machine_status(machine_id: str) -> MachineStatusResponse:
     except ValueError:
         raise ToolError("machine_id must be a UUID") from None
 
-    with Session(_engine()) as session:
+    with Session(get_engine()) as session:
         machine = session.get(Machine, machine_uuid)
         if machine is None:
             raise ToolError("Machine not found")
