@@ -2,6 +2,7 @@ from fastmcp import FastMCP
 
 from server.audit import AuditMiddleware
 from server.tools.inventory_check import inventory_check
+from server.tools.log_maintenance_event import log_maintenance_event
 from server.tools.machine_status import machine_status
 from server.tools.maintenance_schedule import maintenance_schedule
 from server.tools.production_metrics import production_metrics
@@ -12,6 +13,9 @@ mcp.tool()(machine_status)
 mcp.tool()(inventory_check)
 mcp.tool()(maintenance_schedule)
 mcp.tool()(production_metrics)
+mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False})(
+    log_maintenance_event
+)
 
 
 if __name__ == "__main__":

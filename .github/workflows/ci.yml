@@ -43,3 +43,4 @@ jobs:
           TEST_INVENTORY_DB: "1"
           TEST_AUDIT_DB: "1"
           TEST_PHASE2_READ_DB: "1"
+          TEST_MAINTENANCE_WRITE_DB: "1"

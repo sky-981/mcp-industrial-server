@@ -15,6 +15,9 @@ logger = logging.getLogger(__name__)
 
 
 def _record_call(request: CallToolRequestParams, result: ToolResult | None) -> None:
+    if request.name == "log_maintenance_event" and result is not None:
+        # Successful writes already commit their audit row with the event.
+        return
     arguments = request.arguments or {}
     inputs: dict[str, object] = {
         "filters": sorted({"machine_id", "part_id"} & arguments.keys())
