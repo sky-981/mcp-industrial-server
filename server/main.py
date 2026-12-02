@@ -1,7 +1,9 @@
 from fastmcp import FastMCP
 
+from server.tools.machine_status import machine_status
 
 mcp = FastMCP("mcp-industrial-server")
+mcp.tool()(machine_status)
 
 
 if __name__ == "__main__":
