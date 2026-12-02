@@ -55,6 +55,18 @@ class MaintenanceLog(Base):
     )
 
 
+class MaintenancePlan(Base):
+    __tablename__ = "maintenance_plans"
+    __table_args__ = (
+        Index("ix_maintenance_plans_machine_schedule", "machine_id", "scheduled_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    machine_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("machines.id"))
+    event_type: Mapped[str] = mapped_column(String(50))
+    scheduled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class Inventory(Base):
     __tablename__ = "inventory"
 

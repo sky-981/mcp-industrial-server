@@ -14,6 +14,7 @@ from server.db.models import (
     Inventory,
     Machine,
     MaintenanceLog,
+    MaintenancePlan,
     ProductionLine,
     QualityRecord,
     SensorReading,
@@ -157,6 +158,16 @@ def generate_cycle(session: Session, spike_unit: int | None = None) -> None:
                             machine_id=machine_id, ts=now, kwh=4.5 + unit / 10
                         ),
                     ]
+                )
+            plan_id = seed_id(f"maintenance-plan-{unit}")
+            if session.get(MaintenancePlan, plan_id) is None:
+                session.add(
+                    MaintenancePlan(
+                        id=plan_id,
+                        machine_id=machine_id,
+                        event_type="inspection",
+                        scheduled_at=now + timedelta(days=unit),
+                    )
                 )
             last = session.scalar(
                 select(SensorReading)
