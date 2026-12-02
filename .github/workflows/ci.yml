@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: factory
+          POSTGRES_PASSWORD: factory
+          POSTGRES_DB: factory
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U factory -d factory"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://factory:factory@127.0.0.1:5432/factory
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e '.[dev]'
+      - run: ruff check . && ruff format --check .
+      - run: mypy server data_generator
+      - run: alembic upgrade head
+      - run: python -m data_generator.generate
+      - run: python -m pytest -q
+        env:
+          TEST_GENERATOR_DB: "1"
+          TEST_MACHINE_STATUS_DB: "1"
+          TEST_INVENTORY_DB: "1"
+          TEST_AUDIT_DB: "1"

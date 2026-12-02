@@ -9,6 +9,7 @@ from fastmcp.client.transports import StdioTransport
 from fastmcp.exceptions import ToolError
 
 from data_generator.generate import seed_id
+from server.core.config import get_database_url
 
 
 @pytest.mark.skipif(
@@ -17,7 +18,11 @@ from data_generator.generate import seed_id
 )
 def test_machine_status_over_stdio():
     async def check():
-        transport = StdioTransport(command=sys.executable, args=["-m", "server.main"])
+        transport = StdioTransport(
+            command=sys.executable,
+            args=["-m", "server.main"],
+            env={"DATABASE_URL": get_database_url()},
+        )
         async with Client(transport, timeout=10) as client:
             machine_id = str(seed_id("machine-1"))
             result = await client.call_tool(
