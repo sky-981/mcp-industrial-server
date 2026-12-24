@@ -1,3 +1,4 @@
+import logging
 import os
 from functools import cache
 from pathlib import Path
@@ -12,6 +13,8 @@ from sqlalchemy.orm import Session
 from server.db.engine import get_engine
 from server.db.models import Machine, SensorReading
 from server.ml.model_loader import RulModel, load_rul_model
+
+logger = logging.getLogger(__name__)
 
 
 class SensorContribution(BaseModel):
@@ -32,8 +35,12 @@ def _get_model() -> RulModel:
     model_dir = os.getenv("RUL_MODEL_DIR")
     pipeline_path = os.getenv("RUL_PIPELINE_PATH")
     if not model_dir or not pipeline_path:
-        raise ToolError("Configure RUL_MODEL_DIR and RUL_PIPELINE_PATH for prediction")
-    return load_rul_model(Path(model_dir), Path(pipeline_path))
+        raise ToolError("risk_unavailable: RUL model is not configured")
+    try:
+        return load_rul_model(Path(model_dir), Path(pipeline_path))
+    except Exception as exc:
+        logger.warning("RUL model load failed (%s)", type(exc).__name__)
+        raise ToolError("risk_unavailable: RUL model could not be loaded") from None
 
 
 def predict_failure_risk(machine_id: UUID) -> FailureRiskResponse:
@@ -57,8 +64,9 @@ def predict_failure_risk(machine_id: UUID) -> FailureRiskResponse:
 
     try:
         rul, contributions = model.explain_latest(window)
-    except (KeyError, ValueError):
-        raise ToolError("Sensor readings do not match the RUL model inputs") from None
+    except Exception as exc:
+        logger.warning("RUL prediction failed (%s)", type(exc).__name__)
+        raise ToolError("risk_unavailable: RUL prediction failed") from None
 
     return FailureRiskResponse(
         machine_id=machine_id,
