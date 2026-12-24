@@ -5,6 +5,7 @@ from server.tools.inventory_check import inventory_check
 from server.tools.log_maintenance_event import log_maintenance_event
 from server.tools.machine_status import machine_status
 from server.tools.maintenance_schedule import maintenance_schedule
+from server.tools.predict_failure_risk import predict_failure_risk
 from server.tools.production_metrics import production_metrics
 
 mcp = FastMCP("mcp-industrial-server")
@@ -16,6 +17,7 @@ mcp.tool()(production_metrics)
 mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False})(
     log_maintenance_event
 )
+mcp.tool(annotations={"readOnlyHint": True})(predict_failure_risk)
 
 
 if __name__ == "__main__":

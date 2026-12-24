@@ -45,6 +45,23 @@ class RulModel:
             raise ValueError("Model returned a nonfinite RUL estimate")
         return prediction
 
+    def explain_latest(
+        self, readings: Sequence[Mapping[str, int | float]]
+    ) -> tuple[float, list[tuple[str, float]]]:
+        features = self._latest_features(readings)
+        prediction = self._predict(features)
+        contributions = self._model.predict(features, pred_contrib=True)[0]
+        sensors: dict[str, float] = {}
+        # The last contribution is the model baseline, not a sensor effect.
+        for feature, contribution in zip(
+            features.columns, contributions[:-1], strict=True
+        ):
+            if feature.startswith("sensor_"):
+                sensor = "_".join(feature.split("_", 2)[:2])
+                sensors[sensor] = sensors.get(sensor, 0.0) + float(contribution)
+        ranked = sorted(sensors.items(), key=lambda item: abs(item[1]), reverse=True)
+        return prediction, ranked[:3]
+
 
 def load_rul_model(model_dir: Path, pipeline_path: Path) -> RulModel:
     """Load a trusted Project 01 LightGBM artifact and its feature pipeline."""
