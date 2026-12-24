@@ -1,6 +1,9 @@
+import os
+
 from fastmcp import FastMCP
 
 from server.audit import AuditMiddleware
+from server.auth.verify import ApiKeyMiddleware
 from server.tools.inventory_check import inventory_check
 from server.tools.log_maintenance_event import log_maintenance_event
 from server.tools.machine_status import machine_status
@@ -10,6 +13,8 @@ from server.tools.production_metrics import production_metrics
 
 mcp = FastMCP("mcp-industrial-server")
 mcp.add_middleware(AuditMiddleware())
+if os.getenv("MCP_AUTH_REQUIRED") == "1":
+    mcp.add_middleware(ApiKeyMiddleware())
 mcp.tool()(machine_status)
 mcp.tool()(inventory_check)
 mcp.tool()(maintenance_schedule)
