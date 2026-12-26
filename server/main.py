@@ -4,6 +4,10 @@ from fastmcp import FastMCP
 
 from server.audit import AuditMiddleware
 from server.auth.verify import ApiKeyMiddleware
+from server.prompts.maintenance_briefing import maintenance_briefing
+from server.prompts.shift_health_report import shift_health_report
+from server.resources.factory_layout import factory_layout
+from server.resources.machine_spec import machine_spec
 from server.tools.inventory_check import inventory_check
 from server.tools.log_maintenance_event import log_maintenance_event
 from server.tools.machine_status import machine_status
@@ -23,6 +27,10 @@ mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False})(
     log_maintenance_event
 )
 mcp.tool(annotations={"readOnlyHint": True})(predict_failure_risk)
+mcp.resource("factory://layout", mime_type="application/json")(factory_layout)
+mcp.resource("machine://{id}/spec", mime_type="application/json")(machine_spec)
+mcp.prompt()(shift_health_report)
+mcp.prompt()(maintenance_briefing)
 
 
 if __name__ == "__main__":
